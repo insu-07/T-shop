@@ -348,7 +348,7 @@ class _ProductsPageState extends State<ProductsPage> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text(
               'Could not delete category. Check admin permission and try again.',
             ),
