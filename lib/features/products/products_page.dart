@@ -73,11 +73,12 @@ class _ProductsPageState extends State<ProductsPage> {
     }).toList();
   }
 
-  Future<void> _openProductForm({Map<String, dynamic>? product}) async {
+  Future<void> _openProductForm({Map<String, dynamic>? product, Map<String, String>? preset}) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => _ProductFormDialog(
         product: product,
+        preset: preset,
         categories: _categories,
       ),
     );
@@ -113,6 +114,75 @@ class _ProductsPageState extends State<ProductsPage> {
         SnackBar(content: Text('Save failed: ${_friendlyError(error)}')),
       );
     }
+  }
+
+  Future<void> _openCommonItems() async {
+    const groups = <String, List<Map<String, String>>>{
+      'Hot Drinks': [
+        {'en': 'Tea', 'ml': 'ചായ', 'category': 'Hot Drinks', 'unit': 'cup'},
+        {'en': 'Coffee', 'ml': 'കാപ്പി', 'category': 'Hot Drinks', 'unit': 'cup'},
+        {'en': 'Black Tea', 'ml': 'കട്ടൻ ചായ', 'category': 'Hot Drinks', 'unit': 'cup'},
+        {'en': 'Sulaimani', 'ml': 'സുലൈമാനി', 'category': 'Hot Drinks', 'unit': 'cup'},
+        {'en': 'Milk', 'ml': 'പാൽ', 'category': 'Hot Drinks', 'unit': 'cup'},
+      ],
+      'Snacks': [
+        {'en': 'Puffs', 'ml': 'പഫ്‌സ്', 'category': 'Snacks', 'unit': 'pcs'},
+        {'en': 'Egg Puffs', 'ml': 'എഗ് പഫ്‌സ്', 'category': 'Snacks', 'unit': 'pcs'},
+        {'en': 'Veg Puffs', 'ml': 'വെജ് പഫ്‌സ്', 'category': 'Snacks', 'unit': 'pcs'},
+        {'en': 'Pazhampori', 'ml': 'പഴംപൊരി', 'category': 'Snacks', 'unit': 'pcs'},
+        {'en': 'Parippuvada', 'ml': 'പരിപ്പുവട', 'category': 'Snacks', 'unit': 'pcs'},
+        {'en': 'Uzhunnuvada', 'ml': 'ഉഴുന്നുവട', 'category': 'Snacks', 'unit': 'pcs'},
+        {'en': 'Biscuit', 'ml': 'ബിസ്കറ്റ്', 'category': 'Snacks', 'unit': 'pcs'},
+      ],
+      'Cold Drinks': [
+        {'en': 'Water Bottle', 'ml': 'വെള്ളം ബോട്ടിൽ', 'category': 'Cold Drinks', 'unit': 'pcs'},
+        {'en': 'Soft Drink', 'ml': 'ശീതളപാനീയം', 'category': 'Cold Drinks', 'unit': 'pcs'},
+      ],
+    };
+
+    final preset = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Common items / സാധാരണ ഉൽപ്പന്നങ്ങൾ'),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: groups.entries.expand((group) => [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(group.key, style: Theme.of(dialogContext).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                ),
+                ...group.value.map((item) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.add_circle_outline),
+                  title: Text(item['en']!),
+                  subtitle: Text(item['ml']!),
+                  onTap: () => Navigator.pop(dialogContext, item),
+                )),
+              ]).toList(),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close')),
+        ],
+      ),
+    );
+    if (preset == null || !mounted) return;
+
+    final exists = _products.any((product) =>
+        (product['name_en'] ?? '').toString().trim().toLowerCase() ==
+        preset['en']!.toLowerCase());
+    if (exists) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${preset['en']} is already in your products.')),
+      );
+      return;
+    }
+    await _openProductForm(preset: preset);
   }
 
   Future<void> _addCategory() async {
@@ -269,6 +339,11 @@ class _ProductsPageState extends State<ProductsPage> {
       appBar: AppBar(
         title: const Text('Products / ഉൽപ്പന്നങ്ങൾ'),
         actions: [
+          IconButton(
+            tooltip: 'Common items',
+            onPressed: _openCommonItems,
+            icon: const Icon(Icons.flash_on_outlined),
+          ),
           IconButton(
             tooltip: 'Add category',
             onPressed: _addCategory,
@@ -560,10 +635,12 @@ class _ProductFormDialog extends StatefulWidget {
   const _ProductFormDialog({
     required this.product,
     required this.categories,
+    this.preset,
   });
 
   final Map<String, dynamic>? product;
   final List<Map<String, dynamic>> categories;
+  final Map<String, String>? preset;
 
   @override
   State<_ProductFormDialog> createState() => _ProductFormDialogState();
@@ -585,13 +662,22 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   void initState() {
     super.initState();
     final product = widget.product;
-    _nameEn = TextEditingController(text: product?['name_en']?.toString() ?? '');
-    _nameMl = TextEditingController(text: product?['name_ml']?.toString() ?? '');
+    _nameEn = TextEditingController(text: product?['name_en']?.toString() ?? widget.preset?['en'] ?? '');
+    _nameMl = TextEditingController(text: product?['name_ml']?.toString() ?? widget.preset?['ml'] ?? '');
     _sku = TextEditingController(text: product?['sku']?.toString() ?? '');
     _price = TextEditingController(text: product?['price']?.toString() ?? '');
     _stock = TextEditingController(text: product?['stock_qty']?.toString() ?? '0');
-    _unit = _units.contains(product?['unit']) ? product!['unit'] as String : 'pcs';
+    _unit = _units.contains(product?['unit']) ? product!['unit'] as String : (widget.preset?['unit'] ?? 'pcs');
     _categoryId = product?['category_id']?.toString();
+    if (_categoryId == null && widget.preset != null) {
+      final categoryName = widget.preset!['category']!.toLowerCase();
+      for (final category in widget.categories) {
+        if ((category['name_en'] ?? '').toString().toLowerCase() == categoryName) {
+          _categoryId = category['id'].toString();
+          break;
+        }
+      }
+    }
   }
 
   @override
