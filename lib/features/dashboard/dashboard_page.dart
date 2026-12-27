@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/supabase_service.dart';
+import '../products/products_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -78,6 +79,22 @@ class DashboardPage extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.inventory_2_outlined),
+                ),
+                title: const Text('Product management'),
+                subtitle: const Text('Add products, categories, prices and stock'),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ProductsPage()),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
             const Wrap(
               spacing: 12,
               runSpacing: 12,
