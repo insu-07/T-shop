@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../services/supabase_service.dart';
@@ -10,16 +9,20 @@ class DashboardPage extends StatelessWidget {
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to log out?'),
+        icon: const Icon(Icons.logout_rounded, size: 30),
+        title: const Text('Log out of T Shop?'),
+        content: const Text(
+          'You will be signed out of this device and returned to the login screen.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: const Text('Cancel'),
           ),
-          FilledButton(
+          FilledButton.icon(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Logout'),
+            icon: const Icon(Icons.logout_rounded, size: 18),
+            label: const Text('Log out'),
           ),
         ],
       ),
@@ -33,7 +36,7 @@ class DashboardPage extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not complete logout. Please try again.'),
+            content: Text('Logout failed. Check your connection and try again.'),
           ),
         );
       }
@@ -51,12 +54,12 @@ class DashboardPage extends StatelessWidget {
             onPressed: () {},
             icon: const Icon(Icons.settings_outlined),
           ),
-          if (kIsWeb)
-            IconButton(
-              tooltip: 'Logout',
-              onPressed: () => _logout(context),
-              icon: const Icon(Icons.logout),
-            ),
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: () => _logout(context),
+            icon: const Icon(Icons.logout_rounded),
+          ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
