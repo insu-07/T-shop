@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
-import '../features/dashboard/dashboard_page.dart';
+import '../features/auth/login_page.dart';
 
 class TShopApp extends StatelessWidget {
   const TShopApp({super.key});
@@ -11,7 +11,7 @@ class TShopApp extends StatelessWidget {
       title: 'T Shop',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const DashboardPage(),
+      home: const LoginPage(),
     );
   }
 }
