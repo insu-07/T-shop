@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/supabase_service.dart';
-import '../dashboard/dashboard_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -42,17 +41,17 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       if (message != null) {
         _showMessage(message);
-      } else {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const DashboardPage()),
-        );
       }
+      // AuthGate listens to Supabase auth state and opens the dashboard
+      // after the restored or newly-created session is verified.
     } on AuthException catch (error) {
       if (mounted) _showMessage(error.message);
     } on PostgrestException catch (error) {
       if (mounted) _showMessage('Account profile error: ${error.message}');
     } catch (_) {
-      if (mounted) _showMessage('Unable to sign in. Check your connection and try again.');
+      if (mounted) {
+        _showMessage('Unable to sign in. Check your connection and try again.');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
