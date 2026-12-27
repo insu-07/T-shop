@@ -1,9 +1,39 @@
-/// Supabase integration will be added in the database setup phase.
-///
-/// Keep credentials out of source control. Use environment configuration
-/// for Supabase URL and anon key when connecting the backend.
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 class SupabaseService {
   SupabaseService._();
 
-  static const isConfigured = false;
+  static bool isConfigured = false;
+
+  static SupabaseClient get client => Supabase.instance.client;
+
+  static Future<String?> signInAdmin({
+    required String email,
+    required String password,
+  }) async {
+    final response = await client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
+    );
+
+    final user = response.user;
+    if (user == null) return 'Sign-in failed. Please try again.';
+
+    final profile = await client
+        .from('profiles')
+        .select('role, is_active')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (profile == null ||
+        profile['role'] != 'admin' ||
+        profile['is_active'] != true) {
+      await client.auth.signOut();
+      return 'This account does not have active administrator access.';
+    }
+
+    return null;
+  }
+
+  static Future<void> signOut() => client.auth.signOut();
 }
