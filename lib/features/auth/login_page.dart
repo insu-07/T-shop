@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../services/supabase_service.dart';
+import '../dashboard/dashboard_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -12,12 +16,52 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _hidePassword = true;
+  bool _loading = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (!SupabaseService.isConfigured) {
+      _showMessage('Supabase is not configured for this build.');
+      return;
+    }
+
+    setState(() => _loading = true);
+    try {
+      final message = await SupabaseService.signInAdmin(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+      if (message != null) {
+        _showMessage(message);
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const DashboardPage()),
+        );
+      }
+    } on AuthException catch (error) {
+      if (mounted) _showMessage(error.message);
+    } on PostgrestException catch (error) {
+      if (mounted) _showMessage('Account profile error: ${error.message}');
+    } catch (_) {
+      if (mounted) _showMessage('Unable to sign in. Check your connection and try again.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -35,8 +79,13 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   const Icon(Icons.local_cafe, size: 58, color: Color(0xFF795548)),
                   const SizedBox(height: 16),
-                  Text('T Shop', textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'T Shop',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
                   const SizedBox(height: 8),
                   const Text('Admin sign in', textAlign: TextAlign.center),
                   const SizedBox(height: 32),
@@ -49,7 +98,9 @@ class _LoginPageState extends State<LoginPage> {
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) {
-                      if (value == null || !value.contains('@')) return 'Enter a valid email address';
+                      if (value == null || !value.contains('@')) {
+                        return 'Enter a valid email address';
+                      }
                       return null;
                     },
                   ),
@@ -63,31 +114,29 @@ class _LoginPageState extends State<LoginPage> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         onPressed: () => setState(() => _hidePassword = !_hidePassword),
-                        icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                        icon: Icon(_hidePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined),
                       ),
                     ),
                     validator: (value) {
-                      if (value == null || value.length < 6) return 'Password must be at least 6 characters';
+                      if (value == null || value.length < 6) {
+                        return 'Password must be at least 6 characters';
+                      }
                       return null;
                     },
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Login service will be connected in the next setup step.')),
-                        );
-                      }
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Text('Sign in'),
+                    onPressed: _loading ? null : _signIn,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Text(_loading ? 'Signing in...' : 'Sign in'),
                     ),
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Secure admin access. Supabase authentication will be connected after database setup.',
+                    'Administrator accounts are created in the secure Supabase dashboard.',
                     textAlign: TextAlign.center,
                   ),
                 ],
