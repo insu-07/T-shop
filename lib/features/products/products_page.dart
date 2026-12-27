@@ -288,6 +288,120 @@ class _ProductsPageState extends State<ProductsPage> {
     mlController.dispose();
   }
 
+  Future<bool> _deleteCategory(Map<String, dynamic> category) async {
+    final name = (category['name_en'] ?? 'this category').toString();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete category?'),
+        content: Text(
+          'Delete "$name"? Categories linked to products cannot be deleted. Reassign those products first.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return false;
+
+    try {
+      final linkedProducts = await SupabaseService.client
+          .from('products')
+          .select('id')
+          .eq('category_id', category['id'])
+          .limit(1);
+      if (linkedProducts.isNotEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '"$name" is used by products. Change those products to another category before deleting it.',
+              ),
+            ),
+          );
+        }
+        return false;
+      }
+
+      await SupabaseService.client
+          .from('categories')
+          .delete()
+          .eq('id', category['id']);
+      await _loadData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('"$name" category deleted.')),
+        );
+      }
+      return true;
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not delete category. Check admin permission and try again.',
+            ),
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  Future<void> _manageCategories() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Manage categories / വിഭാഗങ്ങൾ നിയന്ത്രിക്കുക'),
+          content: SizedBox(
+            width: 420,
+            child: _categories.isEmpty
+                ? const Text('No categories available.')
+                : ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _categories.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final category = _categories[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text((category['name_en'] ?? '').toString()),
+                        subtitle: Text((category['name_ml'] ?? '').toString()),
+                        trailing: IconButton(
+                          tooltip: 'Delete category',
+                          icon: const Icon(Icons.delete_outline, color: Colors.red),
+                          onPressed: () async {
+                            final deleted = await _deleteCategory(category);
+                            if (deleted) setDialogState(() {});
+                          },
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _deleteProduct(Map<String, dynamic> product) async {
     final name = (product['name_en'] ?? 'this product').toString();
     final confirmed = await showDialog<bool>(
@@ -378,6 +492,11 @@ class _ProductsPageState extends State<ProductsPage> {
             tooltip: 'Add category',
             onPressed: _addCategory,
             icon: const Icon(Icons.category_outlined),
+          ),
+          IconButton(
+            tooltip: 'Manage categories',
+            onPressed: _manageCategories,
+            icon: const Icon(Icons.delete_sweep_outlined),
           ),
           IconButton(
             tooltip: 'Refresh',
