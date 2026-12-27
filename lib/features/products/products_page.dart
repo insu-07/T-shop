@@ -182,6 +182,36 @@ class _ProductsPageState extends State<ProductsPage> {
       );
       return;
     }
+    // Ensure the preset's category exists before opening the product form.
+    // Common-item presets should create their standard category automatically.
+    final categoryName = preset['category']!;
+    final categoryMl = switch (categoryName) {
+      'Hot Drinks' => 'ചൂടുപാനീയങ്ങൾ',
+      'Snacks' => 'പലഹാരങ്ങൾ',
+      'Cold Drinks' => 'തണുത്ത പാനീയങ്ങൾ',
+      _ => categoryName,
+    };
+    final categoryExists = _categories.any(
+      (category) => (category['name_en'] ?? '')
+          .toString()
+          .trim()
+          .toLowerCase() == categoryName.toLowerCase(),
+    );
+    if (!categoryExists) {
+      try {
+        await SupabaseService.client.from('categories').insert({
+          'name_en': categoryName,
+          'name_ml': categoryMl,
+        });
+        await _loadData();
+      } catch (error) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not create category: ${_friendlyError(error)}')),
+        );
+        return;
+      }
+    }
     await _openProductForm(preset: preset);
   }
 
