@@ -188,6 +188,61 @@ class _ProductsPageState extends State<ProductsPage> {
     mlController.dispose();
   }
 
+  Future<void> _deleteProduct(Map<String, dynamic> product) async {
+    final name = (product['name_en'] ?? 'this product').toString();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete product?'),
+        content: Text(
+          'Are you sure you want to delete "$name"? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await SupabaseService.client
+          .from('products')
+          .delete()
+          .eq('id', product['id']);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('"$name" deleted.')),
+      );
+      await _loadData();
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().toLowerCase();
+      final linked = message.contains('foreign key') ||
+          message.contains('violates') ||
+          message.contains('constraint');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            linked
+                ? 'This product is linked to existing records, so it cannot be deleted.'
+                : 'Could not delete product. Check admin permission and try again.',
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _toggleAvailability(Map<String, dynamic> product) async {
     final nextValue = product['is_available'] != true;
     try {
@@ -421,6 +476,7 @@ class _ProductsPageState extends State<ProductsPage> {
                     onSelected: (value) {
                       if (value == 'edit') _openProductForm(product: product);
                       if (value == 'toggle') _toggleAvailability(product);
+                      if (value == 'delete') _deleteProduct(product);
                     },
                     itemBuilder: (_) => [
                       const PopupMenuItem(
@@ -437,6 +493,14 @@ class _ProductsPageState extends State<ProductsPage> {
                           dense: true,
                           leading: Icon(available ? Icons.visibility_off : Icons.visibility),
                           title: Text(available ? 'Mark unavailable' : 'Mark available'),
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.delete_outline, color: Colors.red),
+                          title: Text('Delete product'),
                         ),
                       ),
                     ],
