@@ -129,7 +129,7 @@ class _BillingPageState extends State<BillingPage> {
               })
           .toList();
       final response = await SupabaseService.client.rpc(
-        'create_sale',
+        'create_counter_order',
         params: {
           'p_items': items,
           'p_payment_method': method,
@@ -149,7 +149,7 @@ class _BillingPageState extends State<BillingPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Bill No: #${sale['sale_number']}'),
+              Text('Bill No: #${sale['order_number']}'),
               Text('Total: ₹${(sale['total'] as num).toStringAsFixed(2)}'),
               Text('Payment: ${method.toUpperCase()}'),
             ],
