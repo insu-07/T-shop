@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/supabase_service.dart';
 import '../products/products_page.dart';
+import '../billing/billing_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -90,6 +91,22 @@ class DashboardPage extends StatelessWidget {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const ProductsPage()),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.point_of_sale_outlined),
+                ),
+                title: const Text('Counter billing / POS'),
+                subtitle: const Text('Create bills and record Cash or UPI payments'),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BillingPage()),
                   );
                 },
               ),
