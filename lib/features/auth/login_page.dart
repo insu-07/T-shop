@@ -33,7 +33,7 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() => _loading = true);
     try {
-      final message = await SupabaseService.signInAdmin(
+      final message = await SupabaseService.signIn(
         email: _emailController.text,
         password: _passwordController.text,
       );
@@ -86,7 +86,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                   ),
                   const SizedBox(height: 8),
-                  const Text('Admin sign in', textAlign: TextAlign.center),
+                  const Text('Admin / Cook sign in', textAlign: TextAlign.center),
                   const SizedBox(height: 32),
                   TextFormField(
                     controller: _emailController,
@@ -135,7 +135,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'Administrator accounts are created in the secure Supabase dashboard.',
+                    'Staff accounts are created and assigned roles securely by the administrator.',
                     textAlign: TextAlign.center,
                   ),
                 ],
