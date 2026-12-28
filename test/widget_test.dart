@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const TShopApp());
 
     expect(find.text('T Shop'), findsOneWidget);
-    expect(find.text('Admin / Cook sign in'), findsOneWidget);
+    expect(find.text('Admin / Cook / Waiter sign in'), findsOneWidget);
     expect(find.text('Email address'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
   });
