@@ -56,7 +56,7 @@ class _SalesReportPageState extends State<SalesReportPage> {
       setState(() {
         _orders = List<Map<String, dynamic>>.from(results[0]);
         _history = history;
-        _todayClosing = history.where((r) => r['business_date'].toString() == _businessDate).firstOrNull;
+        _todayClosing = history.cast<Map<String, dynamic>?>().firstWhere((r) => r?['business_date'].toString() == _businessDate, orElse: () => null);
         _loading = false;
       });
     } catch (e) {
