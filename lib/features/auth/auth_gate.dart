@@ -17,7 +17,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   StreamSubscription<AuthState>? _authSubscription;
   bool _checking = true;
-  bool _authorized = false;
+  String? _role;
 
   @override
   void initState() {
@@ -37,7 +37,7 @@ class _AuthGateState extends State<AuthGate> {
     if (!mounted) return;
     if (session == null) {
       setState(() {
-        _authorized = false;
+        _role = null;
         _checking = false;
       });
       return;
@@ -45,19 +45,19 @@ class _AuthGateState extends State<AuthGate> {
 
     setState(() => _checking = true);
     try {
-      final allowed = await SupabaseService.hasActiveAdminProfile(session.user.id);
+      final role = await SupabaseService.getActiveRole(session.user.id);
       if (!mounted) return;
       setState(() {
-        _authorized = allowed;
+        _role = role;
         _checking = false;
       });
-      if (!allowed) {
+      if (role == null) {
         await SupabaseService.signOut();
       }
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _authorized = false;
+        _role = null;
         _checking = false;
       });
       await SupabaseService.signOut();
@@ -77,7 +77,8 @@ class _AuthGateState extends State<AuthGate> {
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    if (_authorized) return const DashboardPage();
+    final role = _role;
+    if (role != null) return DashboardPage(role: role);
     return const LoginPage();
   }
 }
