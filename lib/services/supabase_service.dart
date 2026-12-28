@@ -16,7 +16,7 @@ class SupabaseService {
 
     if (profile == null || profile['is_active'] != true) return null;
     final role = profile['role']?.toString();
-    if (role != 'admin' && role != 'cook') return null;
+    if (role != 'admin' && role != 'cook' && role != 'waiter') return null;
     return role;
   }
 
@@ -35,7 +35,7 @@ class SupabaseService {
     final role = await getActiveRole(user.id);
     if (role == null) {
       await client.auth.signOut();
-      return 'This account does not have active Admin or Cook access.';
+      return 'This account does not have active Admin, Cook or Waiter access.';
     }
 
     return null;
