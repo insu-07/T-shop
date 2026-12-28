@@ -37,30 +37,21 @@ class _LoginPageState extends State<LoginPage> {
         email: _emailController.text,
         password: _passwordController.text,
       );
-
       if (!mounted) return;
-      if (message != null) {
-        _showMessage(message);
-      }
-      // AuthGate listens to Supabase auth state and opens the dashboard
-      // after the restored or newly-created session is verified.
+      if (message != null) _showMessage(message);
     } on AuthException catch (error) {
       if (mounted) _showMessage(error.message);
     } on PostgrestException catch (error) {
       if (mounted) _showMessage('Account profile error: ${error.message}');
     } catch (_) {
-      if (mounted) {
-        _showMessage('Unable to sign in. Check your connection and try again.');
-      }
+      if (mounted) _showMessage('Unable to sign in. Check your connection and try again.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -78,30 +69,15 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   const Icon(Icons.local_cafe, size: 58, color: Color(0xFF795548)),
                   const SizedBox(height: 16),
-                  Text(
-                    'T Shop',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
+                  Text('T Shop', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
-                  const Text('Admin / Cook sign in', textAlign: TextAlign.center),
+                  const Text('Admin / Cook / Waiter sign in', textAlign: TextAlign.center),
                   const SizedBox(height: 32),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email address',
-                      prefixIcon: Icon(Icons.email_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || !value.contains('@')) {
-                        return 'Enter a valid email address';
-                      }
-                      return null;
-                    },
+                    decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.email_outlined), border: OutlineInputBorder()),
+                    validator: (value) => value == null || !value.contains('@') ? 'Enter a valid email address' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -113,17 +89,10 @@ class _LoginPageState extends State<LoginPage> {
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         onPressed: () => setState(() => _hidePassword = !_hidePassword),
-                        icon: Icon(_hidePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined),
+                        icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
+                    validator: (value) => value == null || value.length < 6 ? 'Password must be at least 6 characters' : null,
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
@@ -134,10 +103,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Staff accounts are created and assigned roles securely by the administrator.',
-                    textAlign: TextAlign.center,
-                  ),
+                  const Text('Staff accounts are created and assigned roles securely by the administrator.', textAlign: TextAlign.center),
                 ],
               ),
             ),
