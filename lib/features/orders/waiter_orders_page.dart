@@ -146,10 +146,25 @@ class _WaiterOrdersPageState extends State<WaiterOrdersPage> {
   }
 
   Future<void> _completeOrder(String id) async {
+    final method = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Record payment'),
+        content: const Text('Choose how the customer paid before completing this order.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, 'cash'), child: const Text('Cash')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, 'upi'), child: const Text('UPI')),
+        ],
+      ),
+    );
+    if (method == null) return;
     try {
-      await SupabaseService.client.rpc('complete_waiter_order', params: {'p_order_id': id});
+      await SupabaseService.client.rpc('complete_waiter_order', params: {
+        'p_order_id': id,
+        'p_payment_method': method,
+      });
       await _load();
-      if (mounted) _message('Order marked completed.');
+      if (mounted) _message('Order completed · ${method.toUpperCase()} recorded.');
     } catch (error) {
       if (mounted) _message('Could not complete order: ${error.toString()}');
     }
