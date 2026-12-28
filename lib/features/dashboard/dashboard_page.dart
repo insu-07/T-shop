@@ -5,6 +5,7 @@ import '../products/products_page.dart';
 import '../billing/billing_page.dart';
 import '../orders/waiter_orders_page.dart';
 import '../orders/kitchen_page.dart';
+import '../reports/sales_report_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.role});
@@ -99,6 +100,13 @@ class DashboardPage extends StatelessWidget {
                 title: 'Counter billing / POS',
                 subtitle: 'Create bills and record Cash or UPI payments',
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BillingPage())),
+              ),
+              const SizedBox(height: 12),
+              _DashboardTile(
+                icon: Icons.analytics_outlined,
+                title: 'Sales Report & Daily Closing',
+                subtitle: 'Daily sales, Cash / UPI summary and closing',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SalesReportPage())),
               ),
               const SizedBox(height: 12),
               const Wrap(
