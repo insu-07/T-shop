@@ -76,7 +76,7 @@ class DashboardPage extends StatelessWidget {
                 subtitle: 'Add products, categories, prices and stock',
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductsPage())),
               ),
-            if (isCook) ...[
+            if (isCook || isAdmin) ...[
               const SizedBox(height: 12),
               _DashboardTile(
                 icon: Icons.restaurant_menu,
