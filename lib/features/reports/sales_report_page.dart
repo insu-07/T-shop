@@ -106,6 +106,74 @@ class _SalesReportPageState extends State<SalesReportPage> {
     }
   }
 
+  Future<void> _editClosing() async {
+    if (_todayClosing == null) return;
+    final controller = TextEditingController(
+      text: (( _todayClosing!['cash_counted'] as num?)?.toStringAsFixed(2) ?? '0.00'),
+    );
+    final amount = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit Daily Closing'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(labelText: 'Actual cash counted (₹)', border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () {
+            final value = double.tryParse(controller.text.trim());
+            if (value == null || value < 0) return;
+            Navigator.pop(ctx, value);
+          }, child: const Text('Save changes')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (amount == null || !mounted) return;
+    setState(() => _closing = true);
+    try {
+      await SupabaseService.client.rpc('edit_shop_day_closing', params: {
+        'p_business_date': _businessDate,
+        'p_cash_counted': amount,
+      });
+      await _load();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Closing updated. Sales totals were refreshed.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not edit closing: ${e.toString()}')));
+    } finally {
+      if (mounted) setState(() => _closing = false);
+    }
+  }
+
+  Future<void> _reopenClosing() async {
+    if (_todayClosing == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Undo Daily Closing?'),
+        content: const Text('This removes only the closing snapshot. Orders and sales records will NOT be deleted. You can close the day again later.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep closed')),
+          FilledButton.tonal(onPressed: () => Navigator.pop(ctx, true), child: const Text('Undo closing')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _closing = true);
+    try {
+      await SupabaseService.client.rpc('reopen_shop_day', params: {'p_business_date': _businessDate});
+      await _load();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Closing undone. All orders and sales are safe.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not undo closing: ${e.toString()}')));
+    } finally {
+      if (mounted) setState(() => _closing = false);
+    }
+  }
+
   String _money(dynamic value) => '₹${((value as num?)?.toDouble() ?? 0).toStringAsFixed(2)}';
 
   @override
@@ -145,6 +213,19 @@ class _SalesReportPageState extends State<SalesReportPage> {
               Text('Cash counted: ${_money(_todayClosing!['cash_counted'])}'),
               Text('Cash difference: ${_money(_todayClosing!['cash_difference'])}'),
               Text('Closed at: ${DateTime.parse(_todayClosing!['closed_at'].toString()).toLocal()}'),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                OutlinedButton.icon(
+                  onPressed: _closing ? null : _editClosing,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit Closing'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _closing ? null : _reopenClosing,
+                  icon: const Icon(Icons.lock_open),
+                  label: const Text('Undo / Reopen'),
+                ),
+              ]),
             ])))
             else SizedBox(width: double.infinity, child: FilledButton.icon(
               onPressed: _closing ? null : _closeDay,
