@@ -302,7 +302,7 @@ class _WaiterOrdersPageState extends State<WaiterOrdersPage> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
                               Expanded(child: Text('Order #${o['order_number']} · ${_typeLabel(orderType)}', style: const TextStyle(fontWeight: FontWeight.bold))),
-                              Chip(label: Text(status.toUpperCase()), backgroundColor: _statusColor(status).withValues(alpha: .12)),
+                              Chip(label: Text(status.toUpperCase()), backgroundColor: _statusColor(status).withOpacity(.12)),
                             ]),
                             Text(detail),
                             const SizedBox(height: 4),
