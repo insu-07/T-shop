@@ -5,7 +5,9 @@ import '../products/products_page.dart';
 import '../billing/billing_page.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({super.key, required this.role});
+
+  final String role;
 
   Future<void> _logout(BuildContext context) async {
     final shouldLogout = await showDialog<bool>(
@@ -69,14 +71,14 @@ class DashboardPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Shop overview',
+              role == 'cook' ? 'Cook workspace' : 'Shop overview',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
             const SizedBox(height: 6),
             Text(
-              'Welcome to your tea shop management app.',
+              role == 'cook' ? 'Manage products, prices and stock.' : 'Welcome to your tea shop management app.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
@@ -96,7 +98,8 @@ class DashboardPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
+            if (role == 'admin')
+              Card(
               child: ListTile(
                 leading: const CircleAvatar(
                   child: Icon(Icons.point_of_sale_outlined),
@@ -112,7 +115,8 @@ class DashboardPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Wrap(
+            if (role == 'admin')
+              const Wrap(
               spacing: 12,
               runSpacing: 12,
               children: [
@@ -139,7 +143,8 @@ class DashboardPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-            Card(
+            if (role == 'admin')
+              Card(
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
